@@ -19,6 +19,7 @@ abstract class AppAssets {
   static const String onBoardingOppenheimer = 'assets/images/onBoarding_oppenheimer.png';
   static const String moviesPosters ='assets/images/Movies_Posters.png';
 
+  static const String breakImg = 'assets/images/break.png';
 
   static const String emptySearch ='assets/images/Empty_search.png';
   static const String forgotPasswordBro = 'assets/images/Forgot password-bro 1.png';
@@ -27,4 +28,12 @@ abstract class AppAssets {
   static const String routeBranding = 'assets/images/route_branding.png';
   static const String supervisedBy = 'assets/images/Supervised_by.png';
   static const String homeAvailableNow = 'assets/images/avaliable_now.png';
+
+  static const String emailIcon = 'assets/icons/email.svg';
+  static const String nameIcon = 'assets/icons/name.svg';
+  static const String passwordIcon = 'assets/icons/password.svg';
+  static const String phoneIcon = 'assets/icons/phone.svg';
+  static const String googleIcon = 'assets/icons/google.svg';
+  static const String arabic = 'assets/images/arabic.svg';
+  static const String english = 'assets/images/english.svg';
 }

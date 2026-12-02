@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:movies_app_c20/core/utils/context_extentions.dart';
-import '../../api/movies_api.dart';
-import '../../core/cubit/cubit_details.dart';
-import '../../core/utils/recources/app_colors.dart';
-import '../../models/movies_model.dart';
-import '../../models/movies_postman.dart';
+import '../../../api/movies_api.dart';
+import '../../../core/cubit/cubit_details.dart';
+import '../../../core/utils/context_extentions.dart';
+import '../../../core/utils/resources/app_colors.dart';
+import '../../../models/movies_model.dart';
+import '../../../models/movies_postman.dart';
+import '../../../profile/profile_cubit.dart';
+import '../../../profile/profile_state.dart';
 import 'movie_card.dart';
 
 class MovieDetailsHome extends StatefulWidget {
@@ -52,15 +54,16 @@ class _MovieDetailsHomeState extends State<MovieDetailsHome> {
                 ),
               );
             }
-//similar
+            //similar
             MovieDetails? movie = state.movie;
             List<Movie> similar = state.similar;
-//rating and likes
-            String? posterUrl = movie?.largeCoverImage ?? movie?.mediumCoverImage;
+            //rating and likes
+            String? posterUrl =
+                movie?.largeCoverImage ?? movie?.mediumCoverImage;
             String heart = movie?.heart?.toString() ?? '0';
             String duration = movie?.duration?.toString() ?? '0';
             String star = movie?.rating?.toString() ?? '0.0';
-//screen shot length=3
+            //screen shot length=3
             List<String> screenshots = [];
             if (movie?.mediumScreenshotImage1 != null &&
                 movie!.mediumScreenshotImage1!.isNotEmpty) {
@@ -74,7 +77,7 @@ class _MovieDetailsHomeState extends State<MovieDetailsHome> {
                 movie!.mediumScreenshotImage3!.isNotEmpty) {
               screenshots.add(movie.mediumScreenshotImage3!);
             }
-//cast
+            //cast
             List<Cast> castList = movie?.cast ?? [];
             //genres related
             List<String> genresList = movie?.genres ?? [];
@@ -134,13 +137,41 @@ class _MovieDetailsHomeState extends State<MovieDetailsHome> {
                                     size: context.width * 0.06,
                                   ),
                                 ),
-                                GestureDetector(
-                                  onTap: () {},
-                                  child: SvgPicture.asset(
-                                    'assets/svg/save.svg',
-                                    width: context.width * 0.065,
-                                    height: context.width * 0.065,
-                                  ),
+                                BlocBuilder<ProfileCubit, ProfileState>(
+                                  builder: (context, profileState) {
+                                    final bool isSaved = profileState.watchList
+                                        .any((m) => m.id == widget.movieId);
+
+                                    return GestureDetector(
+                                      onTap: () {
+                                        context
+                                            .read<ProfileCubit>()
+                                            .toggleWatchList(
+                                          Movie(
+                                            id: widget.movieId,
+                                            title: movie?.title ?? '',
+                                            rating: double.tryParse(
+                                              movie?.rating?.toString() ??
+                                                  '',
+                                            ) ??
+                                                0.0,
+                                            imageUrl: posterUrl ?? '',
+                                          ),
+                                        );
+                                      },
+                                      child: SvgPicture.asset(
+                                        'assets/svg/save.svg',
+                                        width: context.width * 0.065,
+                                        height: context.width * 0.065,
+                                        colorFilter: isSaved
+                                            ? ColorFilter.mode(
+                                          AppColor.yellowColor,
+                                          BlendMode.srcIn,
+                                        )
+                                            : null,
+                                      ),
+                                    );
+                                  },
                                 ),
                               ],
                             ),
@@ -153,7 +184,6 @@ class _MovieDetailsHomeState extends State<MovieDetailsHome> {
                         height: context.width * 0.18,
                         fit: BoxFit.contain,
                       ),
-
                       Positioned(
                         bottom: context.height * 0.025,
                         left: context.width * 0.04,
@@ -200,7 +230,8 @@ class _MovieDetailsHomeState extends State<MovieDetailsHome> {
                         backgroundColor: Colors.red,
                         foregroundColor: AppColor.whiteColor,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(context.width * 0.03),
+                          borderRadius:
+                          BorderRadius.circular(context.width * 0.03),
                         ),
                       ),
                       onPressed: () {},
@@ -219,17 +250,29 @@ class _MovieDetailsHomeState extends State<MovieDetailsHome> {
                     children: [
                       Expanded(
                         child: Container(
-                          padding: EdgeInsets.symmetric(vertical: context.height * 0.012),
+                          padding: EdgeInsets.symmetric(
+                            vertical: context.height * 0.012,
+                          ),
                           decoration: BoxDecoration(
                             color: AppColor.darkGrayColor,
-                            borderRadius: BorderRadius.circular(context.width * 0.03),
+                            borderRadius:
+                            BorderRadius.circular(context.width * 0.03),
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              SvgPicture.asset('assets/svg/heart.svg', width: context.width * 0.060),
+                              SvgPicture.asset(
+                                'assets/svg/heart.svg',
+                                width: context.width * 0.060,
+                              ),
                               SizedBox(width: context.width * 0.04),
-                              Text(heart, style: TextStyle(color: AppColor.whiteColor, fontSize: context.width * 0.042)),
+                              Text(
+                                heart,
+                                style: TextStyle(
+                                  color: AppColor.whiteColor,
+                                  fontSize: context.width * 0.042,
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -237,17 +280,29 @@ class _MovieDetailsHomeState extends State<MovieDetailsHome> {
                       SizedBox(width: context.width * 0.02),
                       Expanded(
                         child: Container(
-                          padding: EdgeInsets.symmetric(vertical: context.height * 0.012),
+                          padding: EdgeInsets.symmetric(
+                            vertical: context.height * 0.012,
+                          ),
                           decoration: BoxDecoration(
                             color: AppColor.darkGrayColor,
-                            borderRadius: BorderRadius.circular(context.width * 0.03),
+                            borderRadius:
+                            BorderRadius.circular(context.width * 0.03),
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              SvgPicture.asset('assets/svg/duration.svg', width: context.width * 0.060),
+                              SvgPicture.asset(
+                                'assets/svg/duration.svg',
+                                width: context.width * 0.060,
+                              ),
                               SizedBox(width: context.width * 0.04),
-                              Text(duration, style: TextStyle(color: AppColor.whiteColor, fontSize: context.width * 0.042)),
+                              Text(
+                                duration,
+                                style: TextStyle(
+                                  color: AppColor.whiteColor,
+                                  fontSize: context.width * 0.042,
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -255,17 +310,29 @@ class _MovieDetailsHomeState extends State<MovieDetailsHome> {
                       SizedBox(width: context.width * 0.02),
                       Expanded(
                         child: Container(
-                          padding: EdgeInsets.symmetric(vertical: context.height * 0.012),
+                          padding: EdgeInsets.symmetric(
+                            vertical: context.height * 0.012,
+                          ),
                           decoration: BoxDecoration(
                             color: AppColor.darkGrayColor,
-                            borderRadius: BorderRadius.circular(context.width * 0.03),
+                            borderRadius:
+                            BorderRadius.circular(context.width * 0.03),
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              SvgPicture.asset('assets/svg/star.svg', width: context.width * 0.060),
+                              SvgPicture.asset(
+                                'assets/svg/star.svg',
+                                width: context.width * 0.060,
+                              ),
                               SizedBox(width: context.width * 0.04),
-                              Text(star, style: TextStyle(color: AppColor.whiteColor, fontSize: context.width * 0.042)),
+                              Text(
+                                star,
+                                style: TextStyle(
+                                  color: AppColor.whiteColor,
+                                  fontSize: context.width * 0.042,
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -291,9 +358,11 @@ class _MovieDetailsHomeState extends State<MovieDetailsHome> {
                       SizedBox(height: context.height * 0.012),
                       ...List.generate(screenshots.length, (index) {
                         return Padding(
-                          padding: EdgeInsets.only(bottom: context.height * 0.015),
+                          padding:
+                          EdgeInsets.only(bottom: context.height * 0.015),
                           child: ClipRRect(
-                            borderRadius: BorderRadius.circular(context.width * 0.03),
+                            borderRadius:
+                            BorderRadius.circular(context.width * 0.03),
                             child: Image.network(
                               screenshots[index],
                               height: context.height * 0.2,
@@ -330,7 +399,8 @@ class _MovieDetailsHomeState extends State<MovieDetailsHome> {
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
                         itemCount: (similar.length / 2).ceil(),
-                        separatorBuilder: (_, __) => SizedBox(height: context.height * 0.015),
+                        separatorBuilder: (_, __) =>
+                            SizedBox(height: context.height * 0.015),
                         itemBuilder: (context, index) {
                           int first = index * 2;
                           int second = first + 1;
@@ -342,10 +412,13 @@ class _MovieDetailsHomeState extends State<MovieDetailsHome> {
                                   child: MovieCard(
                                     movie: similar[first],
                                     onTap: (m) {
-                                      Navigator.pushReplacement(
+                                      Navigator.push(
                                         context,
                                         MaterialPageRoute(
-                                          builder: (_) => MovieDetailsHome(movieId: m.id),
+                                          builder: (_) => BlocProvider.value(
+                                            value: context.read<ProfileCubit>(),
+                                            child: MovieDetailsHome(movieId: m.id),
+                                          ),
                                         ),
                                       );
                                     },
@@ -360,10 +433,16 @@ class _MovieDetailsHomeState extends State<MovieDetailsHome> {
                                   child: MovieCard(
                                     movie: similar[second],
                                     onTap: (m) {
-                                      Navigator.pushReplacement(
+                                      Navigator.push(
                                         context,
                                         MaterialPageRoute(
-                                          builder: (_) => MovieDetailsHome(movieId: m.id),
+                                          builder: (_) =>
+                                              BlocProvider.value(
+                                                value:
+                                                context.read<ProfileCubit>(),
+                                                child:
+                                                MovieDetailsHome(movieId: m.id),
+                                              ),
                                         ),
                                       );
                                     },
@@ -395,7 +474,8 @@ class _MovieDetailsHomeState extends State<MovieDetailsHome> {
                       ),
                       SizedBox(height: context.height * 0.01),
                       Text(
-                        (movie?.descriptionFull != null && movie!.descriptionFull!.isNotEmpty)
+                        (movie?.descriptionFull != null &&
+                            movie!.descriptionFull!.isNotEmpty)
                             ? movie.descriptionFull!
                             : (movie?.descriptionIntro ?? ''),
                         style: TextStyle(
@@ -427,7 +507,8 @@ class _MovieDetailsHomeState extends State<MovieDetailsHome> {
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
                         itemCount: castList.length,
-                        separatorBuilder: (_, __) => SizedBox(height: context.height * 0.012),
+                        separatorBuilder: (_, __) =>
+                            SizedBox(height: context.height * 0.012),
                         itemBuilder: (context, index) {
                           Cast actor = castList[index];
                           final hasImage = actor.urlSmallImage != null &&
@@ -436,12 +517,14 @@ class _MovieDetailsHomeState extends State<MovieDetailsHome> {
                             padding: EdgeInsets.all(context.width * 0.025),
                             decoration: BoxDecoration(
                               color: AppColor.darkGrayColor,
-                              borderRadius: BorderRadius.circular(context.width * 0.03),
+                              borderRadius:
+                              BorderRadius.circular(context.width * 0.03),
                             ),
                             child: Row(
                               children: [
                                 ClipRRect(
-                                  borderRadius: BorderRadius.circular(context.width * 0.025),
+                                  borderRadius: BorderRadius.circular(
+                                      context.width * 0.025),
                                   child: Container(
                                     width: context.width * 0.15,
                                     height: context.height * 0.083,
@@ -483,7 +566,8 @@ class _MovieDetailsHomeState extends State<MovieDetailsHome> {
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
-                                          color: AppColor.whiteColor.withAlpha(190),
+                                          color:
+                                          AppColor.whiteColor.withAlpha(190),
                                           fontSize: context.width * 0.032,
                                         ),
                                       ),
@@ -525,7 +609,8 @@ class _MovieDetailsHomeState extends State<MovieDetailsHome> {
                             ),
                             decoration: BoxDecoration(
                               color: AppColor.darkGrayColor,
-                              borderRadius: BorderRadius.circular(context.width * 0.025),
+                              borderRadius:
+                              BorderRadius.circular(context.width * 0.025),
                             ),
                             child: Text(
                               genresList[index],

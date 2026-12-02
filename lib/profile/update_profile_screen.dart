@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../core/utils/recources/app_assets.dart';
-import '../../core/utils/recources/app_colors.dart';
+import '../core/utils/resources/app_assets.dart';
+import '../core/utils/resources/app_colors.dart';
 import 'profile_cubit.dart';
 import 'profile_state.dart';
 
@@ -28,14 +28,11 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
   // متحكمات النصوص للاسم ورقم الموبايل
   late TextEditingController nameController;
   late TextEditingController phoneController;
-
-  // رقم الأفاتار المختار مؤقتاً جوه الشاشة
   late int selectedAvatar;
 
   @override
   void initState() {
     super.initState();
-    // بنجيب البيانات الحالية من الكيوبيت أول ما الشاشة تفتح
     final currentState = context.read<ProfileCubit>().state;
     nameController = TextEditingController(text: currentState.name);
     phoneController = TextEditingController(text: currentState.phone);
@@ -44,7 +41,6 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
 
   @override
   void dispose() {
-    // بنقفل الكنترولرز لما نخرج من الشاشة
     nameController.dispose();
     phoneController.dispose();
     super.dispose();
@@ -52,7 +48,6 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // أبعاد الشاشة عشان المقاسات تبقى نسبة من الشاشة
     double height = MediaQuery.of(context).size.height;
     double width = MediaQuery.of(context).size.width;
 
@@ -76,7 +71,6 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
             ),
             child: Column(
               children: [
-                // صورة الأفاتار المختار حالياً
                 SizedBox(
                   height: height * 0.16,
                   width: width * 0.348,
@@ -90,7 +84,6 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
 
                 SizedBox(height: height * 0.025),
 
-                // خانة تعديل الاسم
                 TextField(
                   controller: nameController,
                   style: const TextStyle(color: AppColor.whiteColor),
@@ -112,7 +105,6 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
 
                 SizedBox(height: height * 0.015),
 
-                // خانة تعديل رقم الموبايل
                 TextField(
                   controller: phoneController,
                   keyboardType: TextInputType.phone,
@@ -150,8 +142,6 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
                 ),
 
                 SizedBox(height: height * 0.01),
-
-                // شبكة اختيار الأفاتار (3 أعمدة)
                 GridView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
@@ -166,7 +156,6 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
 
                     return GestureDetector(
                       onTap: () {
-                        // بنغير الأفاتار المختار
                         setState(() {
                           selectedAvatar = index;
                         });
@@ -195,13 +184,11 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
 
                 SizedBox(height: height * 0.03),
 
-                // زرار Delete Account
                 SizedBox(
                   width: double.infinity,
                   height: height * 0.06,
                   child: ElevatedButton(
                     onPressed: () {
-                      // هنا نقدر نعمل حذف أو نرجع لورا
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColor.redColor,

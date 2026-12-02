@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:movies_app_c20/core/utils/recources/app_assets.dart';
+
+import '../../core/utils/resources/app_assets.dart';
+
 
 class OnboardingModel {
   final String image;

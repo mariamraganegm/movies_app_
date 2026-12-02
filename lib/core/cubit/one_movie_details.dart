@@ -6,20 +6,34 @@ class MovieDetailsState {
   final Map<String, dynamic>? movie;
   final String? error;
 
-  MovieDetailsState({
+  const MovieDetailsState({
     this.isLoading = false,
     this.movie,
     this.error,
   });
+
+  MovieDetailsState copyWith({
+    bool? isLoading,
+    Map<String, dynamic>? movie,
+    String? error,
+  }) {
+    return MovieDetailsState(
+      isLoading: isLoading ?? this.isLoading,
+      movie: movie ?? this.movie,
+      error: error,
+    );
+  }
 }
 
 class OneMovieDetails extends Cubit<MovieDetailsState> {
-  OneMovieDetails() : super(MovieDetailsState());
+  OneMovieDetails() : super(const MovieDetailsState());
 
   final Dio _dio = Dio();
 
   Future<void> getDetails(int movieId) async {
-    emit(MovieDetailsState(isLoading: true));
+    if (isClosed) return;
+    emit(state.copyWith(isLoading: true, error: null));
+
     try {
       final res = await _dio.get(
         'https://movies-api.accel.li/api/v2/movie_details.json',
@@ -30,15 +44,21 @@ class OneMovieDetails extends Cubit<MovieDetailsState> {
         },
       );
 
-      emit(MovieDetailsState(
-        isLoading: false,
-        movie: res.data['data']['movie'],
-      ));
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          isLoading: false,
+          movie: res.data?['data']?['movie'] as Map<String, dynamic>?,
+        ),
+      );
     } catch (e) {
-      emit(MovieDetailsState(
-        isLoading: false,
-        error: 'Fail to load movie details'
-      ));
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          isLoading: false,
+          error: 'Fail to load movie details',
+        ),
+      );
     }
   }
 }

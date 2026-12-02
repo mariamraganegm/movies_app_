@@ -1,13 +1,12 @@
 import '../../models/movies_model.dart';
 
-// الكلاس ده شايل البيانات الحالية لشاشة البروفايل والتعديل
 class ProfileState {
-  final String name; // اسم المستخدم
-  final String phone; // رقم الموبايل
-  final int avatarIndex; // رقم الأفاتار المختار (من 0 لـ 8)
-  final int tabIndex; // 0 يعني Watch List و 1 يعني History
-  final List<Movie> watchList; // قايمة الأفلام المحفوظة
-  final List<Movie> history; // قايمة الأفلام اللي اتشافت مؤخراً
+  final String name;
+  final String phone;
+  final int avatarIndex;
+  final int tabIndex;
+  final List<Movie> watchList;
+  final List<Movie> history;
 
   const ProfileState({
     this.name = 'John Safwat',

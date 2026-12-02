@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:movies_app_c20/core/utils/recources/app_colors.dart';
+
+import '../../core/utils/resources/app_colors.dart';
+
 
 class AppTextStyles {
   static final TextStyle onboardingTitle_1 = TextStyle(

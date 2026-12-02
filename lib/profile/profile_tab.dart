@@ -1,17 +1,20 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../core/utils/recources/app_assets.dart';
-import '../../core/utils/recources/app_colors.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+
 import '../../models/movies_model.dart';
+import '../core/utils/resources/app_assets.dart';
+import '../core/utils/resources/app_colors.dart';
+import '../core/utils/resources/app_routes.dart';
+import '../ui/home/Home_screen/movie_details_home.dart';
 import 'profile_cubit.dart';
 import 'profile_state.dart';
 import 'update_profile_screen.dart';
 
-// شاشة البروفايل الأساسية
 class ProfileTab extends StatelessWidget {
   const ProfileTab({super.key});
 
-  // ليستة صور الأفاتار
   static const List<String> avatars = [
     AppAssets.avatar1,
     AppAssets.avatar2,
@@ -24,25 +27,36 @@ class ProfileTab extends StatelessWidget {
     AppAssets.avatar9,
   ];
 
+  Future<void> _exitToLogin(BuildContext context) async {
+    try {
+      await GoogleSignIn().signOut();
+    } catch (_) {}
+
+    await FirebaseAuth.instance.signOut();
+
+    if (!context.mounted) return;
+    Navigator.pushNamedAndRemoveUntil(
+      context,
+      AppRoutes.loginRouteName,
+          (route) => false,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    // أبعاد الشاشة عشان المقاسات تبقى نسبة من الشاشة
     double height = MediaQuery.of(context).size.height;
     double width = MediaQuery.of(context).size.width;
 
     return BlocBuilder<ProfileCubit, ProfileState>(
       builder: (context, state) {
-        // بنجيب صورة الأفاتار الحالية
         String currentAvatar = avatars[state.avatarIndex];
 
-        // بنختار القايمة المعروضة حسب التاب (0 = Watch List ، 1 = History)
         List<Movie> moviesList = state.tabIndex == 0
             ? state.watchList
             : state.history;
 
         return Column(
           children: [
-            // الجزء اللي فوق كله واخد خلفية جراي زي الديزاين
             Container(
               width: double.infinity,
               decoration: const BoxDecoration(
@@ -63,10 +77,8 @@ class ProfileTab extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // الصف اللي فوق: الأفاتار والعدادات
                       Row(
                         children: [
-                          // صورة الأفاتار
                           SizedBox(
                             height: height * 0.16,
                             width: width * 0.348,
@@ -78,8 +90,6 @@ class ProfileTab extends StatelessWidget {
                             ),
                           ),
                           SizedBox(width: width * 0.04),
-
-                          // عداد Watch List
                           Expanded(
                             child: Column(
                               children: [
@@ -102,8 +112,6 @@ class ProfileTab extends StatelessWidget {
                               ],
                             ),
                           ),
-
-                          // عداد History
                           Expanded(
                             child: Column(
                               children: [
@@ -128,10 +136,7 @@ class ProfileTab extends StatelessWidget {
                           ),
                         ],
                       ),
-
                       SizedBox(height: height * 0.012),
-
-                      // اسم المستخدم
                       Text(
                         state.name,
                         style: const TextStyle(
@@ -140,10 +145,7 @@ class ProfileTab extends StatelessWidget {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-
                       SizedBox(height: height * 0.015),
-
-                      // زرار Edit Profile وزرار Exit
                       Row(
                         children: [
                           Expanded(
@@ -152,7 +154,6 @@ class ProfileTab extends StatelessWidget {
                               height: height * 0.06,
                               child: ElevatedButton(
                                 onPressed: () {
-                                  // بنجيب الكيوبيت الحالي ونبعته لشاشة التعديل
                                   ProfileCubit cubit = context
                                       .read<ProfileCubit>();
                                   Navigator.push(
@@ -186,9 +187,7 @@ class ProfileTab extends StatelessWidget {
                             child: SizedBox(
                               height: height * 0.06,
                               child: ElevatedButton(
-                                onPressed: () {
-                                  // هنعمل الخروج هنا بعدين
-                                },
+                                onPressed: () => _exitToLogin(context),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: AppColor.redColor,
                                   foregroundColor: AppColor.whiteColor,
@@ -209,13 +208,9 @@ class ProfileTab extends StatelessWidget {
                           ),
                         ],
                       ),
-
                       SizedBox(height: height * 0.02),
-
-                      // تابات Watch List و History
                       Row(
                         children: [
-                          // تاب Watch List
                           Expanded(
                             child: InkWell(
                               onTap: () {
@@ -249,8 +244,6 @@ class ProfileTab extends StatelessWidget {
                               ),
                             ),
                           ),
-
-                          // تاب History
                           Expanded(
                             child: InkWell(
                               onTap: () {
@@ -291,10 +284,7 @@ class ProfileTab extends StatelessWidget {
                 ),
               ),
             ),
-
             SizedBox(height: height * 0.015),
-
-            // الجزء اللي تحت على الخلفية السوداء: صورة الفشار أو الأفلام
             Expanded(
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: width * 0.04),
@@ -318,20 +308,33 @@ class ProfileTab extends StatelessWidget {
                   itemCount: moviesList.length,
                   itemBuilder: (context, index) {
                     Movie movie = moviesList[index];
-                    return ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: Image.network(
-                        movie.imageUrl ?? '',
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) {
-                          return Container(
-                            color: AppColor.darkGrayColor,
-                            child: const Icon(
-                              Icons.broken_image,
-                              color: AppColor.whiteColor,
+                    return GestureDetector(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => BlocProvider.value(
+                              value: context.read<ProfileCubit>(),
+                              child: MovieDetailsHome(movieId: movie.id),
                             ),
-                          );
-                        },
+                          ),
+                        );
+                      },
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: Image.network(
+                          movie.imageUrl,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Container(
+                              color: AppColor.darkGrayColor,
+                              child: const Icon(
+                                Icons.broken_image,
+                                color: AppColor.whiteColor,
+                              ),
+                            );
+                          },
+                        ),
                       ),
                     );
                   },

@@ -3,15 +3,17 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:movies_app_c20/ui/home/search_tap/repo_implements.dart';
 import 'package:movies_app_c20/ui/home/search_tap/search_view_model.dart';
-import '../../api/movies_api.dart';
-import '../../core/cubit/movies_cubit.dart';
-import '../../core/cubit/search_cubit.dart';
-import '../../core/utils/recources/app_colors.dart';
-import '../../core/utils/recources/genres_loading.dart';
-import '../../models/movies_model.dart';
-import '../../profile/profile_cubit.dart';
-import 'explore/explore_tap.dart';
+import '../../../api/movies_api.dart';
+import '../../../core/cubit/movies_cubit.dart';
+import '../../../core/cubit/search_cubit.dart';
+import '../../../core/utils/resources/app_colors.dart';
+import '../../../core/utils/resources/genres_loading.dart';
+import '../../../models/movies_model.dart';
+import '../../../profile/profile_cubit.dart';
+import '../../../profile/profile_tab.dart'; // تأكدي من مطابقة المسار لمكان profile_tab.dart عندك
+import '../explore/explore_tap.dart';
 import 'home_tap.dart';
+import 'movie_details_home.dart';
 
 class HomeLayout extends StatefulWidget {
   const HomeLayout({super.key});
@@ -34,18 +36,15 @@ class _HomeLayoutState extends State<HomeLayout> {
   late final MoviesCubit _exploreCubit;
   late final SearchCubit _searchCubit;
 
-  late final ProfileCubit _profileCubit;
-
   @override
   void initState() {
     super.initState();
     final api = MoviesApi();
     _availableCubit = MoviesCubit(api)..loadAvailable();
     _homeGenreCubit = MoviesCubit(api);
-    _exploreCubit = MoviesCubit(api);
-    _profileCubit = ProfileCubit();
-    _loadGenres();
+    _exploreCubit = MoviesCubit(api)..loadGenre(_exploreGenre);
     _searchCubit = SearchCubit(MoviesRepositoryImpl(api));
+    _loadGenres();
   }
 
   Future<void> _loadGenres() async {
@@ -63,7 +62,7 @@ class _HomeLayoutState extends State<HomeLayout> {
       _exploreGenre = firstGenre;
     });
     _homeGenreCubit.loadGenre(_homeGenre, limit: 5);
-
+    _exploreCubit.loadGenre(_exploreGenre);
   }
 
   @override
@@ -71,9 +70,8 @@ class _HomeLayoutState extends State<HomeLayout> {
     _availableCubit.close();
     _homeGenreCubit.close();
     _exploreCubit.close();
-    _profileCubit.close();
-    super.dispose();
     _searchCubit.close();
+    super.dispose();
   }
 
   void _onTabTap(int i) {
@@ -90,9 +88,18 @@ class _HomeLayoutState extends State<HomeLayout> {
   }
 
   void _openDetails(Movie movie) {
-    //movie details
+    final movieId = movie.id;
+    final profileCubit = context.read<ProfileCubit>();
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => BlocProvider<ProfileCubit>.value(
+          value: profileCubit,
+          child: MovieDetailsHome(movieId: movieId),
+        ),
+      ),
+    );
   }
-
   Widget _buildTabState({
     required MoviesState state,
     required Widget Function(List<Movie> movies) onSuccess,
@@ -105,7 +112,7 @@ class _HomeLayoutState extends State<HomeLayout> {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Text(
-            state.error ??'loading error',
+            state.error ?? 'loading error',
             style: const TextStyle(color: Colors.white),
             textAlign: TextAlign.center,
           ),
@@ -183,6 +190,7 @@ class _HomeLayoutState extends State<HomeLayout> {
       ),
       // Explore
       BlocBuilder<MoviesCubit, MoviesState>(
+        bloc: _exploreCubit,
         builder: (_, state) => _buildTabState(
           state: state,
           onSuccess: (movies) => ExploreTab(
@@ -197,7 +205,8 @@ class _HomeLayoutState extends State<HomeLayout> {
           ),
         ),
       ),
-      const SizedBox(), // Profile
+      // Profile
+    const ProfileTab(),
     ];
 
     return Scaffold(
@@ -258,5 +267,3 @@ class CustomBottomBar extends StatelessWidget {
     );
   }
 }
-
-

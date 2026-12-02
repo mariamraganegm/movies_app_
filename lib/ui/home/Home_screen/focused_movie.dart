@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../core/utils/context_extentions.dart';
-import '../../models/movies_model.dart';
+import '../../../core/utils/context_extentions.dart';
+import '../../../models/movies_model.dart';
 import 'movie_card.dart';
 
 class FocusedMovie extends StatelessWidget {

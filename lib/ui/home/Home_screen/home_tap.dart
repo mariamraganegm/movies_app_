@@ -1,11 +1,11 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:movies_app_c20/core/utils/context_extentions.dart';
-import 'package:movies_app_c20/ui/home/focused_movie.dart';
-import 'package:movies_app_c20/ui/home/movies_categories.dart';
-import '../../core/utils/recources/app_assets.dart';
-import '../../core/utils/recources/app_colors.dart';
-import '../../models/movies_model.dart';
+import 'package:movies_app_c20/ui/home/Home_screen/focused_movie.dart';
+import 'package:movies_app_c20/ui/home/Home_screen/movies_categories.dart';
+import '../../../core/utils/resources/app_assets.dart';
+import '../../../core/utils/resources/app_colors.dart';
+import '../../../models/movies_model.dart';
 
 class HomeTab extends StatefulWidget {
   final List<Movie> availableMovies;

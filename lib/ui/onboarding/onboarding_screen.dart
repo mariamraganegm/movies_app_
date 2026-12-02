@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:movies_app_c20/core/utils/recources/app_assets.dart';
-import 'package:movies_app_c20/core/utils/recources/app_routes.dart';
-import 'package:movies_app_c20/ui/onboarding/onboarding_buttons.dart';
-import 'package:movies_app_c20/ui/onboarding/onboarding_model.dart';
 import 'package:movies_app_c20/ui/onboarding/text_style.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../core/utils/recources/app_colors.dart';
+import '../../core/utils/resources/app_colors.dart';
+import '../../core/utils/resources/app_routes.dart';
+import 'onboarding_buttons.dart';
+import 'onboarding_model.dart';
+
+
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -34,7 +35,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       await prefs.setBool('isOnboardingSeen', true);
 
       if (!mounted) return;
-      // هنا التنقل للشاشة اللي بعد الـ Onboarding (مثلاً Login أو Home)
      Navigator.pushNamed(context,AppRoutes.homeRouteName);
     } else {
       _pageController.nextPage(
@@ -60,10 +60,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   double _getBottomHeightRatio(int index, int totalCount) {
-    if (index == 0) return 0.34; // شاشة البوستر الأولى
-    if (index == 1) return 0.27; // أول شاشة بالكارت
-    if (index == totalCount - 1) return 0.239; // آخر شاشة
-    return 0.34; // الثلاث شاشات اللي في النص
+    if (index == 0) return 0.34;
+    if (index == 1) return 0.27;
+    if (index == totalCount - 1) return 0.239;
+    return 0.34;
   }
 
   @override

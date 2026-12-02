@@ -1,10 +1,29 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:movies_app_c20/profile/watchlist_prefs.dart';
+
 import '../../models/movies_model.dart';
 import 'profile_state.dart';
 
 // الكيوبيت ده مسؤول عن تغيير بيانات البروفايل وتحديث الواجهة
 class ProfileCubit extends Cubit<ProfileState> {
-  ProfileCubit() : super(const ProfileState());
+  ProfileCubit() : super(const ProfileState()) {
+    loadWatchList();
+  }
+
+  Future<void> loadWatchList() async {
+    final saved = await WatchlistPrefs.load();
+    if (isClosed) return;
+    emit(
+      ProfileState(
+        name: state.name,
+        phone: state.phone,
+        avatarIndex: state.avatarIndex,
+        tabIndex: state.tabIndex,
+        watchList: saved,
+        history: state.history,
+      ),
+    );
+  }
 
   // بنستخدم الدالة دي عشان نبدل بين تاب Watch List و تاب History
   void changeTab(int index) {
@@ -64,6 +83,8 @@ class ProfileCubit extends Cubit<ProfileState> {
     } else {
       updatedList.insert(0, movie);
     }
+
+    WatchlistPrefs.save(updatedList);
 
     emit(
       ProfileState(

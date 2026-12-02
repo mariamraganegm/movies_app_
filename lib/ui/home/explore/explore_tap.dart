@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:movies_app_c20/core/utils/recources/app_colors.dart';
-import 'package:movies_app_c20/models/movies_model.dart';
-import 'package:movies_app_c20/ui/home/movie_card.dart';
+import '../../../core/utils/resources/app_colors.dart';
+import '../../../models/movies_model.dart';
+import '../Home_screen/movie_card.dart';
+
 
 class ExploreTab extends StatelessWidget {
   //زودتهم من الفايل اللي حطيته ف الassets
